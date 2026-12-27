@@ -14,11 +14,18 @@ The full action-derived force, including the sixth-power χ well, χ spring and
 wedge-area coupling, is proved measurable; no background or linearization is
 assumed.
 
-**Scope:** phase-space volume preservation does not by itself prove that the
-update preserves the canonical symplectic two-form, nor that the nonlinear
-Hamiltonian is exactly conserved at each finite step. This project makes
-neither claim. The measure is finite-dimensional; no infinite-lattice
-Lebesgue measure is asserted. The pin's kinetic normalization is B = 1.
+The project also proves an **exact symplectic theorem** for the same update.
+The complete native potential is smooth, and its first variation is the
+coordinate gradient of the implemented force. Its symmetric Hessian makes the
+derivative of each native step preserve the canonical two-form. The theorem
+extends to every finite number of freely coupled Ψ–χ updates. The two-form is
+nondegenerate, so the update's derivative cannot collapse a nonzero
+perturbation.
+
+**Scope:** exact stepwise conservation of the nonlinear Hamiltonian is not
+claimed. The volume measure and symplectic form are finite-dimensional; no
+infinite-lattice Lebesgue measure is asserted. The pin's kinetic normalization
+is B = 1.
 
 Build and audit:
 

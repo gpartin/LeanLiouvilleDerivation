@@ -19,7 +19,15 @@ kinetic weight B = 1; the old B = 1197 description is not used.
 5. Run the owner build and axiom audit, publish, register in C19Workspace,
    and run the full local LeanPool precheck before a PR.
 
-The missing implication is volume preservation of `advance`; neither the
-existing energy theorem nor reversibility alone implies it. The nearest
-provider types are checked in `Audit.lean`. Symplectic form preservation is
-a distinct stronger research goal and is not part of this volume theorem.
+The stronger PR extension was preceded by the C19Workspace proof-discovery
+preflight for `LeanLiouvilleDerivation` at source revision
+`652e829dad2631bc856b26174b9bb4b204499b77`. Its nearest declarations
+were the local `native_step_conjugacy`, `pairStep_staggered_conjugacy` and
+`nativePairStep_measurePreserving`, plus the pinned C19Core
+`substrate_potential_hasDerivAt` and `LeanGauge.force_derivative`. None states
+the mixed-variation or actual-update derivative bridge. The additional
+`Symplectic.lean` proof uses the complete action at the unchanged C19Core pin,
+identifies every real and imaginary force component with a potential
+derivative, then applies Hessian symmetry to the native tangent map. It
+proves single-step and finite-orbit symplecticity and a noncollapse theorem.
+This is not a claim of exact discrete Hamiltonian conservation.

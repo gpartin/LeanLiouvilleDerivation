@@ -10,9 +10,9 @@
   complete action first variation. The volume statement is applied to this
   force, not an assumed test force.
 - **Volume versus symplecticity:** a nonlinear shear is volume preserving even
-  if its force is not a gradient. These theorems therefore cannot be described
-  as a proof of the canonical symplectic two-form. That stronger question
-  needs a separately checked Hessian symmetry and derivative bridge.
+  if its force is not a gradient. `Symplectic.lean` separately proves the
+  action-specific gradient and Hessian bridges, the derivative of the actual
+  native update, and exact preservation of the canonical two-form.
 - **Volume versus energy:** exact stepwise preservation of the nonlinear
   Hamiltonian is not derived. The update may have a centered work defect.
 - **Finite scope:** product complex Lebesgue volume is defined only for the
@@ -24,7 +24,7 @@
 
 ## Remaining research
 
-Symplecticity of the exact native step and its relation to the discrete
-Lagrangian are distinct research claims. They are outside this Liouville
-volume result. The present repository is ready for review only under the
-finite-volume wording above.
+The relation between this symplectic update and a separately stated discrete
+variational principle is not formalized here. The result concerns finite
+lattices; neither infinite-dimensional symplectic geometry nor exact
+Hamiltonian conservation is claimed.

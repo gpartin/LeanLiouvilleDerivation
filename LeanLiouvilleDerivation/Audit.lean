@@ -20,6 +20,13 @@ public import LeanLiouvilleDerivation
 #check Liouville.native_staggered_conjugacy
 #check Liouville.c19_pair_volume
 #check Liouville.c19_iterate_volume
+#check Liouville.nativePotential_contDiff
+#check Liouville.nativePotential_fderiv
+#check Liouville.coordAcceleration_eq_neg_nativeGradient
+#check Liouville.nativePairStep_fderiv
+#check Liouville.nativePairStep_symplectic
+#check Liouville.nativePairStep_iterate_symplectic
+#check Liouville.nativePairStep_fderiv_injective
 
 #print axioms Liouville.native_step_conjugacy
 #print axioms Liouville.measurable_coordAcceleration
@@ -29,3 +36,10 @@ public import LeanLiouvilleDerivation
 #print axioms Liouville.native_staggered_conjugacy
 #print axioms Liouville.c19_pair_volume
 #print axioms Liouville.c19_iterate_volume
+#print axioms Liouville.nativePotential_contDiff
+#print axioms Liouville.nativePotential_fderiv
+#print axioms Liouville.coordAcceleration_eq_neg_nativeGradient
+#print axioms Liouville.nativePairStep_fderiv
+#print axioms Liouville.nativePairStep_symplectic
+#print axioms Liouville.nativePairStep_iterate_symplectic
+#print axioms Liouville.nativePairStep_fderiv_injective

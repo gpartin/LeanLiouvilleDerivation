@@ -16,9 +16,16 @@
    exact conjugacy with the two-layer map for nonzero step size.
 5. `Audit.lean` checks the imported action/update interfaces and prints the
    axioms of the main statements.
+6. `Symplectic.lean` proves the complete native potential is twice
+   differentiable, identifies all real and imaginary components of the
+   implemented force with its negative gradient, and identifies the derivative
+   of the actual two-layer update. Symmetry of the native Hessian then proves
+   exact preservation of the canonical symplectic two-form, for one update and
+   every finite iterate. Coordinate probes establish nondegeneracy and the
+   injectivity of the update's derivative.
 
 The action supplies the force. The Liouville conclusion uses the update's
 shear structure and measurability, so it is structurally valid for every
-measurable force in this update class. This is a strength of the theorem and
-also its precise limit: action-gradient structure is needed for the stronger
-symplectic claim, which is not proved here.
+measurable force in this update class. Symplecticity is stronger: it uses the
+specific action-gradient force, its smoothness and its symmetric Hessian.
+Neither result asserts exact nonlinear Hamiltonian conservation by Verlet.
