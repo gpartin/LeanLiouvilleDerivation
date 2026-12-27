@@ -36,3 +36,5 @@ lake build LeanLiouvilleDerivation.Audit
 
 See [DERIVATION.md](DERIVATION.md) for the proof chain and
 [RED_TEAM.md](RED_TEAM.md) for the claim audit.
+
+[Support independent mathematical research](https://emergentphysicslab.com/sponsor)
