@@ -27,6 +27,8 @@ public import LeanLiouvilleDerivation
 #check Liouville.nativePairStep_symplectic
 #check Liouville.nativePairStep_iterate_symplectic
 #check Liouville.nativePairStep_fderiv_injective
+#check Liouville.c19_pair_symplectic
+#check Liouville.c19_iterate_symplectic
 
 #print axioms Liouville.native_step_conjugacy
 #print axioms Liouville.measurable_coordAcceleration
@@ -43,3 +45,5 @@ public import LeanLiouvilleDerivation
 #print axioms Liouville.nativePairStep_symplectic
 #print axioms Liouville.nativePairStep_iterate_symplectic
 #print axioms Liouville.nativePairStep_fderiv_injective
+#print axioms Liouville.c19_pair_symplectic
+#print axioms Liouville.c19_iterate_symplectic

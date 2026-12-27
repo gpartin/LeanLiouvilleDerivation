@@ -567,4 +567,24 @@ theorem nativePairStep_iterate_symplectic {S E : Type}
         ((fderiv ℝ (nativePairStep h bond) z) v)).trans
           (nativePairStep_symplectic h bond z u v)
 
+/-- Specialization to the pinned six face and twelve edge directions. -/
+theorem c19_pair_symplectic {S : Type} [Fintype S]
+    (geometry : LeanDirac.C19Lattice S) (h : ℝ)
+    (z u v : Coord S × Coord S) :
+    nativeCanonicalForm
+        ((fderiv ℝ (nativePairStep h (LeanDirac.c19Bond geometry)) z) u)
+        ((fderiv ℝ (nativePairStep h (LeanDirac.c19Bond geometry)) z) v) =
+      nativeCanonicalForm u v :=
+  nativePairStep_symplectic h (LeanDirac.c19Bond geometry) z u v
+
+/-- Every finite C19 orbit preserves the same symplectic form. -/
+theorem c19_iterate_symplectic {S : Type} [Fintype S]
+    (geometry : LeanDirac.C19Lattice S) (h : ℝ) (n : ℕ)
+    (z u v : Coord S × Coord S) :
+    nativeCanonicalForm
+        ((fderiv ℝ ((nativePairStep h (LeanDirac.c19Bond geometry))^[n]) z) u)
+        ((fderiv ℝ ((nativePairStep h (LeanDirac.c19Bond geometry))^[n]) z) v) =
+      nativeCanonicalForm u v :=
+  nativePairStep_iterate_symplectic h (LeanDirac.c19Bond geometry) n z u v
+
 end Liouville
