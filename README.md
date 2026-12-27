@@ -27,6 +27,10 @@ claimed. The volume measure and symplectic form are finite-dimensional; no
 infinite-lattice Lebesgue measure is asserted. The pin's kinetic normalization
 is B = 1.
 
+## Research preprint
+
+[Exact Phase-Space Volume and Symplectic Preservation from a Two-Field C19 Lattice Action](https://doi.org/10.5281/zenodo.25700832) (version 1.0; [stable concept DOI](https://doi.org/10.5281/zenodo.25700831)). [PDF, LaTeX source, scope, and exact proof pins](paper/README.md). The proof was accepted in [LeanPool PR #1619](https://github.com/LeanPool/lean-pool/pull/1619). The manuscript is CC BY-NC-ND 4.0; code remains MIT.
+
 Build and audit:
 
 ```text
