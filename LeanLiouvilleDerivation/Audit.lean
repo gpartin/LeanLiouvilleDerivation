@@ -17,6 +17,8 @@ public import LeanLiouvilleDerivation
 #check Liouville.nativePairStep_iterate_measurePreserving
 #check Liouville.nativePairStep_bijective
 #check Liouville.nativeStaggeredStep_measurePreserving
+#check Liouville.staggeredToPair_pairToStaggered
+#check Liouville.pairToStaggered_staggeredToPair
 #check Liouville.native_staggered_conjugacy
 #check Liouville.c19_pair_volume
 #check Liouville.c19_iterate_volume
@@ -35,6 +37,8 @@ public import LeanLiouvilleDerivation
 #print axioms Liouville.nativePairStep_measurePreserving
 #print axioms Liouville.nativePairStep_iterate_measurePreserving
 #print axioms Liouville.nativeStaggeredStep_measurePreserving
+#print axioms Liouville.staggeredToPair_pairToStaggered
+#print axioms Liouville.pairToStaggered_staggeredToPair
 #print axioms Liouville.native_staggered_conjugacy
 #print axioms Liouville.c19_pair_volume
 #print axioms Liouville.c19_iterate_volume
