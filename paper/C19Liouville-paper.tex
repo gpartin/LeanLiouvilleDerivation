@@ -1,0 +1,179 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,array}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle_{\R}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\title{Exact Phase-Space Volume and Symplectic Preservation from a Two-Field C19 Lattice Action}
+\author{Greg D. Partin\\Emergent Physics Lab\\\href{https://orcid.org/0009-0004-0327-6528}{ORCID: 0009-0004-0327-6528}}
+\date{December 27, 2026 \quad Version 1.0}
+\begin{document}
+\sloppy
+\maketitle
+\begin{abstract}
+A finite two-field lattice with complex vector coordinates and a prescribed nonlinear substrate action is evolved by its native centered two-layer update. We prove that the full field configuration is represented by a lossless complex coordinate chart and that the actual update preserves product Lebesgue volume after every finite iterate. A staggered momentum chart has explicit inverses for nonzero step size and specializes the existing zero-source C19Core kick--drift identity. The complete native potential is twice continuously differentiable; its real Fr\'echet derivative is the first variation and its real coordinate gradient equals the negative implemented acceleration. Consequently the update's real derivative preserves a nondegenerate canonical two-form at every finite state and step size, and the same result holds for every finite iterate. The geometric integrator structure is classical; the contribution is its machine-checked realization for the entire coupled action and implemented native field map, with no linearization or frozen field. The results concern finite state space, not spatial volume, exact finite-step Hamiltonian conservation, statistical equilibration or empirical validity. The implementation incorporates the accepted LeanPool review refinements and their verified backport to the owner repository.
+\end{abstract}
+
+\section{Action, state space and native update}
+
+Symplectic and volume-preserving integrators for finite mechanical systems are well established; see Marsden and West \cite{marsden} and Hairer, Lubich and Wanner \cite{hairer}. We ask whether those structural properties hold for the exact nonlinear C19 model, rather than a separate oscillator or assumed continuum Hamiltonian. For finite sites $S$, each site $x\in S$ carries $\Psi_x,\chi_x\in\C^3$. Write $q=(\Psi,\chi)$, $\rho_\Psi=\norm{\Psi_x}^2$, $\rho_\chi=\norm{\chi_x}^2$, and $W_x=\chi_x\wedge\Psi_x$, in the three complex exterior-area coordinates. On the reciprocal C19 lattice the central site plus six face neighbors of weight 2 and twelve edge neighbors of weight 1 give the nineteen-point stencil. Both directed copies of each bond are included. The shared native action uses $\chi_0=19$, $\kappa=19$ and normalized equal kinetic weights $B=1$ \cite{core}. Its finite potential is
+\begin{align}
+U(q)={}&\sum_{x\in S}\left[\frac{(\rho_\chi-361)^6}{4\,19^8}
+ +\frac{\rho_\chi\rho_\Psi}{2}+\frac{\rho_\Psi^2}{4}\right]\label{eq:potential}\\
+ &+\sum_{x,d}w_d\left[
+ \frac{\norm{W_x-W_{x+d}}^2}{2\cdot361}
+ +\frac{\norm{\chi_x-\chi_{x+d}}^2}{2}\right].\nonumber
+\end{align}
+The kinetic term is $\tfrac12\sum_x(\norm{\dot\Psi_x}^2+\norm{\dot\chi_x}^2)$. The generalized finite version uses an arbitrary finite type $E$ of directed bonds, with given source, target and weight; the second sum runs over those bonds and their specified endpoints. Reciprocity and C19 weights apply to the C19 specialization, not the general finite-bond preservation arguments.
+
+Flatten both fields into the configuration chart
+\[
+ Q=\C^{\{0,1\}\times S\times\{0,1,2\}},\qquad
+ \ip{u}{v}=\sum_c(\Re u_c\,\Re v_c+\Im u_c\,\Im v_c).
+\]
+Index $c$ covers both fields and three complex coordinates at every site. This is a real vector space of dimension $12|S|$. The previous layer $p\in Q$ and current layer $q\in Q$ constitute the full pair state $z=(p,q)\in Q\times Q$ of real dimension $24|S|$. Lean's \texttt{encode} and \texttt{decode} satisfy two-sided inverse identities, preserving every complex field coordinate. Let $F(q)$ be the entire implemented acceleration encoded in $Q$. For any real step $h$, the native update is
+\begin{equation}
+ T_h(p,q)=(q,\,2q-p+h^2F(q)).\label{eq:step}
+\end{equation}
+That this represents the actual implementation follows from \texttt{native\_step\_conjugacy} and \texttt{nativePairStep\_eq\_pairStep}; no second dynamics is assigned. The full nonlinear force is measurable. Its gradient identity, needed for symplecticity but not volume preservation, is proved in Section~\ref{sec:gradient}.
+
+\section{Exact finite-volume preservation}
+
+Let $\mu=\operatorname{vol}_Q\otimes\operatorname{vol}_Q$ be the product of complex-coordinate Lebesgue volumes, each complex coordinate using its two real components. For any measurable $F$ write $K(q)=2q+h^2F(q)$. Equation \eqref{eq:step} factors as
+\[
+ (p,q)\longmapsto(q,p)\longmapsto(q,-p)\longmapsto(q,-p+K(q)).
+\]
+The first map swaps factors with the same measure, the second negates a factor, and the last translates the second coordinate for each fixed first coordinate. Each preserves $\mu$. The last operation is justified without differentiability using a measurable skew product: the identity preserves its base measure and every translation preserves the measure on its fiber. This is the generic proof in \texttt{momentumKick\_measurePreserving} and \texttt{pairStepK\_measurePreserving}.
+
+The theorem \texttt{nativePairStep\_measurePreserving} specializes that proof to the actual native map and lossless chart. Composition and induction yield, for every $n\in\mathbb N$ and measurable $A\subseteq Q\times Q$,
+\begin{equation}
+ \mu((T_h^n)^{-1}(A))=\mu(A).\label{eq:liouville}
+\end{equation}
+The corresponding Lean statements are \texttt{nativePairStep\_iterate\_measurePreserving} and \texttt{nativePairStep\_iterate\_preimage\_volume}. The explicit inverse is
+\[
+ T_h^{-1}(q,r)=(2q-r+h^2F(q),q),
+\]
+and both inverse identities and bijectivity are formalized. No nonzero-step hypothesis is needed for \eqref{eq:liouville}. Canonical directed C19 geometry specializes the finite-bond result through \texttt{c19\_pair\_volume} and \texttt{c19\_iterate\_volume}.
+
+This is a discrete Liouville property of unnormalized finite-dimensional Lebesgue measure. It is not conservation of the physical spatial volume of a configuration, existence of a normalized probability distribution on unbounded phase space, or entropy conservation for a coarse-grained distribution.
+
+\section{An invertible staggered momentum chart}
+
+For $h\ne0$ use staggered momentum $m=h^{-1}(q-p)$ in the normalized equal kinetic units:
+\begin{align}
+ C_h(p,q)&=(q,h^{-1}(q-p)),&
+ C_h^{-1}(q,m)&=(q-hm,q).\label{eq:chart}
+\end{align}
+The chart's two explicit inverse theorems show that no state information is lost. The native conjugacy wrapper instantiates the already formalized C19Core theorem \texttt{C19Core.CoarseGraining.forcedKick\_native} at zero source \cite{corekick}; the identity is not claimed here as new. In this chart the update is the kick followed by the drift,
+\[
+ m'=m+hF(q),\qquad q'=q+hm'.
+\]
+Each operation separately preserves product volume, and \texttt{nativeStaggeredStep\_measurePreserving} proves the actual C19 specialization. The abstract kick--drift map exists at $h=0$ as well, but equivalence to arbitrary two-layer histories through \eqref{eq:chart} requires $h\ne0$. This chart does not assert an independently calibrated physical momentum.
+
+\section{From the complete potential to the native Hessian}
+\label{sec:gradient}
+
+To prove symplectic preservation it is essential that $DF$ is symmetric with respect to the real coordinate pairing; measurability alone is insufficient. In the accepted proof, the function
+\[
+ \mathcal U(q)=U(\operatorname{decode}q)
+\]
+is defined by \texttt{nativePotential}, retaining every on-site, spring and exterior-area term. The theorem \texttt{nativePotential\_contDiff} establishes $C^2$ regularity over real scalars. Conjugation, squared norms and the wedge are real-polynomial operations, so no complex holomorphic assumption is made.
+
+For every $q,d\in Q$, \texttt{nativePotential\_fderiv} establishes
+\begin{equation}
+ D\mathcal U(q)[d]=
+  \operatorname{FirstVariation}_{U}(\operatorname{decode}q,\operatorname{decode}d).
+ \label{eq:variation}
+\end{equation}
+The right side is the previously implemented native first variation. Let $e_c$ be the unit probe at complex coordinate $c$. Evaluating a continuous real-linear covector $L$ on $e_c$ and $\mathrm i e_c$ gives
+\[
+ \Gamma(L)_c=L(e_c)+\mathrm iL(\mathrm i e_c).
+\]
+The continuous real-linear map \texttt{covectorToCoord} implements $\Gamma$. Decomposition into real and imaginary probes gives $L(d)=\ip{\Gamma(L)}{d}$. Set $g(q)=\Gamma(D\mathcal U(q))$. The theorem \texttt{coordAcceleration\_eq\_neg\_nativeGradient} proves that the implemented acceleration of both fields satisfies exactly
+\begin{equation}
+ F(q)=-g(q)=-\nabla_{\R}\mathcal U(q).\label{eq:gradient}
+\end{equation}
+This explicitly matches acceleration in the native update through real and imaginary coordinate probe identities; it does not merely assume a gradient force.
+
+Apply the same map $\Gamma$ to the second derivative to obtain the real-linear force response
+\[
+ A(q)u=DF(q)[u]=-\Gamma\big(D^2\mathcal U(q)[u,\cdot]\big).
+\]
+Real $C^2$ regularity implies the symmetry of mixed variations. The Lean theorems \texttt{nativePotential\_hessian\_symmetric} and \texttt{nativeHessianResponse\_symmetric} give
+\begin{equation}
+ \ip{A(q)u}{v}=\ip{u}{A(q)v}.\label{eq:symmetry}
+\end{equation}
+The mixed $\Psi$--$\chi$ variations are included. The implemented acceleration's derivative is established through the chain rule, not inferred from volume preservation.
+
+\section{Canonical two-form and finite-iterate symplecticity}
+
+On the lossless two-layer chart define the constant bilinear alternating form
+\begin{equation}
+ \omega(u,v)=\ip{u_1}{v_2}-\ip{u_2}{v_1},
+ \quad u,v\in Q\times Q.\label{eq:omega}
+\end{equation}
+It is nondegenerate, as established by testing a hypothetical null direction against real and imaginary probes in each layer (\texttt{nativeCanonicalForm\_nondegenerate}). This is the canonical two-form in pair coordinates, rather than a density in physical space.
+
+Differentiating \eqref{eq:step} at $z=(p,q)$ gives
+\begin{equation}
+ DT_h(z)[u]=(u_2,\,2u_2-u_1+h^2A(q)u_2).\label{eq:tangent}
+\end{equation}
+The Lean tangent map uses the same pair-step formula. The shared bilinear cancellation proof gives the exact defect
+\begin{align}
+ &\omega(DT_h(z)u,DT_h(z)v)-\omega(u,v)\nonumber\\
+ &\hspace{8mm}=h^2\big(\ip{u_2}{A(q)v_2}-\ip{A(q)u_2}{v_2}\big).\label{eq:defect}
+\end{align}
+The terms in $2u_2,2v_2$ cancel; the old-layer terms recover the original form. By \eqref{eq:symmetry}, the remaining defect vanishes. Thus \texttt{nativePairStep\_symplectic} proves
+\begin{equation}
+ \omega(DT_h(z)u,DT_h(z)v)=\omega(u,v)
+ \label{eq:symplectic}
+\end{equation}
+for every full finite state and real $h$. A nonzero tangent perturbation cannot map to zero: otherwise \eqref{eq:symplectic} would force it to pair to zero with every other perturbation, contradicting nondegeneracy. Nevertheless, nonlinear trajectories can stretch and contract in different directions.
+
+Finally, the chain rule for each finite composition, applying \eqref{eq:symplectic} at every intervening state, proves
+\[
+ \omega(D(T_h^n)(z)u,D(T_h^n)(z)v)=\omega(u,v)
+ \qquad(n\in\mathbb N).
+\]
+The result is formalized by \texttt{nativePairStep\_iterate\_symplectic} and for C19 by \texttt{c19\_iterate\_symplectic}. It avoids any small-step or near-vacuum hypothesis and is exact for the discrete map, not an error estimate for continuum trajectories.
+
+\section{Formal evidence and scope}
+
+All identifiers below lie in namespace \texttt{Liouville}. They distinguish the nonzero-step chart inversion from the all-real-step volume and symplecticity results. 
+\begin{table}[ht]
+\small
+\centering
+\begin{tabular}{p{0.20\textwidth}p{0.73\textwidth}}
+\hline
+Module & Principal formal evidence\\\hline
+\texttt{Volume} & \texttt{pairStepK\_measurePreserving}: skew-product, negation and swap proof.\\
+\texttt{Native} & \texttt{native\_step\_conjugacy}; \texttt{nativePairStep\_measurePreserving}.\\
+\texttt{Consequences} & \texttt{nativePairStep\_bijective}; \texttt{nativePairStep\_iterate\_preimage\_volume}; \texttt{c19\_iterate\_volume}.\\
+\texttt{Staggered} & \texttt{nativeStaggeredStep\_\allowbreak measurePreserving}; \texttt{pairToStaggered\_\allowbreak staggeredToPair}; reuse of \texttt{forcedKick\_native}.\\
+\texttt{Symplectic} & Complete first variation and gradient identity; Hessian symmetry; \texttt{nativePairStep\_symplectic}; \texttt{c19\_iterate\_symplectic}.\\\hline
+\end{tabular}
+\end{table}
+
+Classical volume-preserving shears and symplectic position-Verlet schemes are not new mathematical laws. The contribution is their exact formal connection to the specified two-field action, full nonlinear force and finite C19 geometry. The Lean result does not establish a stable localized physical particle, a bounded orbit, long-time numerical or continuum accuracy, an infinite-dimensional phase-space Lebesgue measure, exact stepwise conservation of the original nonlinear Hamiltonian, a thermodynamic equilibrium law or empirical validity.
+
+\paragraph{Reproducibility and status.}
+LeanPool PR \href{https://github.com/LeanPool/lean-pool/pull/1619}{\#1619} was merged on December 27, 2026, at \href{https://github.com/LeanPool/lean-pool/tree/59427a25ad06edb3d93de894e8a9be3191c1683e/LeanPool/C19Liouville}{\texttt{59427a25ad06edb3d93de894e8a9be3191c1683e}}. The five accepted implementation modules were reconciled with the MIT-licensed owner project in \href{https://github.com/gpartin/LeanLiouvilleDerivation/pull/3}{owner PR \#3}; the immutable proof source is \href{https://github.com/gpartin/LeanLiouvilleDerivation/tree/86dbed59e99bcf054f984d4868a74b8915736294}{\texttt{86dbed59e99bcf054f984d4868a74b8915736294}}. Only the module paths and license headers differ from the accepted proof modules. The owner pins are Lean 4.36.0, Mathlib \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}, and C19Core \texttt{57b1b5123c87c1682579c48e507bd1827476f6d5}. Local verification completed all 7,581 build jobs and a strict warnings-as-errors audit of nineteen statements, with only the standard Lean axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The owner's \href{https://github.com/gpartin/LeanLiouvilleDerivation/actions/runs/52190002365}{hosted proof gate} also passed before merging, including the strict audit and unchanged dependency check. Both chart inverse identities remain in the audit, and the shared C19Core kick--drift identity is explicitly reused rather than counted as a new result.
+
+\paragraph{Author and AI disclosure.}
+Greg D. Partin directs the research, defines the model and scope, and is responsible for reviewing the manuscript and formal submissions. AI assistance was used for Lean formalization, drafting and tooling. No external empirical validation or endorsement is implied.
+
+\paragraph{License.}
+The manuscript is licensed under \href{https://creativecommons.org/licenses/by-nc-nd/4.0/}{CC BY-NC-ND 4.0}. The independent Lean code remains MIT; LeanPool's port retains the upstream MIT notice within the Apache-2.0 repository.
+
+\begin{thebibliography}{9}
+\bibitem{marsden} J. E. Marsden and M. West, Discrete mechanics and variational integrators, \emph{Acta Numerica} 10 (2001), 357--514. DOI: \href{https://doi.org/10.1017/S096249290100006X}{10.1017/S096249290100006X}.
+\bibitem{hairer} E. Hairer, C. Lubich and G. Wanner, \emph{Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations}, 2nd ed., Springer, 2006. DOI: \href{https://doi.org/10.1007/3-540-30666-8}{10.1007/3-540-30666-8}.
+\bibitem{core} G. D. Partin, C19Core action and native step, MIT source at \href{https://github.com/gpartin/C19Core/tree/57b1b5123c87c1682579c48e507bd1827476f6d5}{57b1b5123c87c1682579c48e507bd1827476f6d5}.
+\bibitem{corekick} G. D. Partin, \texttt{forcedKick\_native}, \texttt{C19Core/\allowbreak Extensions/\allowbreak CoarseGraining/\allowbreak CenteredStability.lean}, \href{https://github.com/gpartin/C19Core/blob/57b1b5123c87c1682579c48e507bd1827476f6d5/C19Core/Extensions/CoarseGraining/CenteredStability.lean}{pinned MIT source}. Existing conjugacy used here.
+\bibitem{mathlib} The mathlib Community, \emph{The Lean Mathematical Library}, \href{https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842}{pinned Mathlib source}, including measure-preserving skew products and real Fr\'echet derivative symmetry.
+\end{thebibliography}
+\end{document}
