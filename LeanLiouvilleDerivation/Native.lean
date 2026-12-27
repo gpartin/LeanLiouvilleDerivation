@@ -6,8 +6,11 @@ Authors: G. D. Partin
 module
 
 public import LeanLiouvilleDerivation.Volume
+public import C19Core.Step
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import Mathlib.MeasureTheory.Constructions.Pi
+
+/-! # Exact C19 action update in finite complex coordinates -/
 
 @[expose] public section
 
@@ -27,9 +30,11 @@ noncomputable section
 /-- A lossless finite-coordinate chart for both native complex fields. -/
 abbrev Coord (S : Type) := (Bool × S × Fin 3) → ℂ
 
+/-- Encode both native C3 fields in one lossless complex coordinate chart. -/
 def encode {S : Type} (s : State S) : Coord S :=
   fun c => if c.1 then s.chi c.2.1 c.2.2 else s.psi c.2.1 c.2.2
 
+/-- Decode the coordinate chart back into the two native field families. -/
 def decode {S : Type} (q : Coord S) : State S :=
   ⟨fun x i => q (false, x, i), fun x i => q (true, x, i)⟩
 
@@ -52,7 +57,13 @@ def decode {S : Type} (q : Coord S) : State S :=
     Measurable (fun a => wedge (u a) (v a)) := by
   apply Measurable.of_eval
   intro i
-  fin_cases i <;> simp [wedge] <;> fun_prop
+  fin_cases i
+  · change Measurable (fun a => u a 0 * v a 1 - u a 1 * v a 0)
+    fun_prop
+  · change Measurable (fun a => u a 0 * v a 2 - u a 2 * v a 0)
+    fun_prop
+  · change Measurable (fun a => u a 1 * v a 2 - u a 2 * v a 1)
+    fun_prop
 
 @[fun_prop] theorem measurable_density {α : Type*} [MeasurableSpace α]
     {u : α → C3} (hu : Measurable u) :
@@ -154,7 +165,7 @@ theorem nativePairStep_eq_pairStep {S E : Type} [Fintype S] [Fintype E]
   rw [native_step_conjugacy]
   simp [encode_decode]
 
-set_option maxHeartbeats 2000000 in
+
 /-- Finite native phase-space volume is preserved by the actual coupled update. -/
 theorem nativePairStep_measurePreserving {S E : Type} [Fintype S] [Fintype E]
     (h : ℝ) (bond : E → Bond S) :

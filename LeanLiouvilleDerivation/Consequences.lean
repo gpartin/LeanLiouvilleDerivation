@@ -6,6 +6,9 @@ Authors: G. D. Partin
 module
 
 public import LeanLiouvilleDerivation.Native
+public import C19Core.Step
+
+/-! # Finite-time native volume and measurable event consequences -/
 
 @[expose] public section
 
