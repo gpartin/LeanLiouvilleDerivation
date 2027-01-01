@@ -38,7 +38,7 @@ def phaseProbe {S : Type} (i : PhaseCoord S) : Coord S × Coord S :=
   Sum.elim (fun c => (realProbe c, 0)) (fun c => (0, realProbe c)) i
 
 theorem realRead_probe {S : Type} [DecidableEq S] (i j : RealCoord S) :
-    realRead (realProbe i) j = Pi.single i (1 : ℝ) j := by
+    realRead (realProbe i) j = (Pi.single i (1 : ℝ) : RealCoord S → ℝ) j := by
   rcases i with ⟨i, b⟩
   rcases j with ⟨j, c⟩
   by_cases h : j = i
@@ -47,7 +47,7 @@ theorem realRead_probe {S : Type} [DecidableEq S] (i j : RealCoord S) :
   · cases b <;> cases c <;> simp [realRead, realProbe, coordProbe, Pi.single_apply, h, Ne.symm h]
 
 theorem phaseRead_probe {S : Type} [DecidableEq S] (i j : PhaseCoord S) :
-    phaseRead (phaseProbe i) j = Pi.single i (1 : ℝ) j := by
+    phaseRead (phaseProbe i) j = (Pi.single i (1 : ℝ) : PhaseCoord S → ℝ) j := by
   cases i <;> cases j <;> simp [phaseRead, phaseProbe, realRead_probe, realRead, Pi.single_apply]
 
 theorem phaseRead_probe_eq {S : Type} [DecidableEq S] (i : PhaseCoord S) :
@@ -59,7 +59,7 @@ theorem realRead_pair {S : Type} [Fintype S] (q r : Coord S) :
   unfold coordPair
   apply Finset.sum_congr rfl
   intro i hi
-  simp [realRead, Fintype.sum_bool]
+  simp [realRead, add_comm]
 
 /-- The independent library uses `J=[0,-I;I,0]`; the native form has the
 opposite global sign. Both signs give exactly the same symplectic group. -/
