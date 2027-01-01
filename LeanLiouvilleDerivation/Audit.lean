@@ -51,3 +51,12 @@ public import LeanLiouvilleDerivation
 #print axioms Liouville.nativePairStep_fderiv_injective
 #print axioms Liouville.c19_pair_symplectic
 #print axioms Liouville.c19_iterate_symplectic
+
+#check Liouville.phaseRead_injective
+#print axioms Liouville.phaseRead_injective
+#check Liouville.phaseRead_symplectic_form
+#print axioms Liouville.phaseRead_symplectic_form
+#check Liouville.phaseJacobian_mem_symplecticGroup
+#print axioms Liouville.phaseJacobian_mem_symplecticGroup
+#check Liouville.phaseJacobian_det_eq_one
+#print axioms Liouville.phaseJacobian_det_eq_one
