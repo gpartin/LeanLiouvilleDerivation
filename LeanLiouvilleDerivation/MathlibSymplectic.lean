@@ -43,12 +43,26 @@ theorem realRead_probe {S : Type} [DecidableEq S] (i j : RealCoord S) :
   rcases j with ⟨j, c⟩
   by_cases h : j = i
   · subst j
-    cases b <;> cases c <;> simp [realRead, realProbe, coordProbe, Pi.single_apply]
-  · cases b <;> cases c <;> simp [realRead, realProbe, coordProbe, Pi.single_apply, h, Ne.symm h]
+    cases b <;> cases c <;> simp [realRead, realProbe, coordProbe]
+  · cases b <;> cases c <;> simp [realRead, realProbe, coordProbe, h]
 
 theorem phaseRead_probe {S : Type} [DecidableEq S] (i j : PhaseCoord S) :
     phaseRead (phaseProbe i) j = (Pi.single i (1 : ℝ) : PhaseCoord S → ℝ) j := by
-  cases i <;> cases j <;> simp [phaseRead, phaseProbe, realRead_probe, realRead, Pi.single_apply]
+  cases i with
+  | inl i =>
+    cases j with
+    | inl j =>
+      change realRead (realProbe i) j = _
+      rw [realRead_probe]
+      simp [Pi.single_apply]
+    | inr j => simp [phaseRead, phaseProbe, realRead]
+  | inr i =>
+    cases j with
+    | inl j => simp [phaseRead, phaseProbe, realRead]
+    | inr j =>
+      change realRead (realProbe i) j = _
+      rw [realRead_probe]
+      simp [Pi.single_apply]
 
 theorem phaseRead_probe_eq {S : Type} [DecidableEq S] (i : PhaseCoord S) :
     phaseRead (phaseProbe i) = Pi.single i 1 := funext (phaseRead_probe i)
