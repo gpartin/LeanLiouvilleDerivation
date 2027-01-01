@@ -8,3 +8,4 @@ module
 public import LeanLiouvilleDerivation.Consequences
 public import LeanLiouvilleDerivation.Staggered
 public import LeanLiouvilleDerivation.Symplectic
+public import LeanLiouvilleDerivation.MathlibSymplectic
